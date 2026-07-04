@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#062a4a">
+<title>Sea of Fun 🐟 Mediterranean Party Game</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --deep: #052440;
+    --mid: #0a4d7a;
+    --turq: #19c2c2;
+    --sand: #ffe9c2;
+  }
+  html, body {
+    height: 100%;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  body {
+    background: linear-gradient(180deg, #063a63 0%, #052440 55%, #021627 100%);
+    color: #eafcff;
+  }
+
+  /* ---------- Ocean decor ---------- */
+  .wave-band {
+    position: fixed;
+    left: 0; right: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bubble {
+    position: fixed;
+    bottom: -60px;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.55), rgba(255,255,255,.06) 60%);
+    animation: rise linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes rise {
+    0%   { transform: translateY(0) translateX(0); opacity: 0; }
+    10%  { opacity: .7; }
+    100% { transform: translateY(-110vh) translateX(24px); opacity: 0; }
+  }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(-10px) rotate(2deg); }
+  }
+  .floaty { animation: floaty 4s ease-in-out infinite; }
+
+  /* ---------- Icon / image container (dedicated class) ---------- */
+  .marine-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.28), rgba(255,255,255,.04) 62%),
+                linear-gradient(145deg, #0e6ba8, #063e66);
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,.14),
+                0 10px 26px rgba(0,0,0,.38),
+                0 0 0 6px rgba(25,194,194,.14);
+  }
+  .marine-icon svg { width: 62%; height: 62%; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+  .marine-icon .emoji { line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+
+  /* Real-photo frame used on heads-up cards when a Wikipedia photo is available */
+  .marine-photo {
+    width: clamp(200px, 38vw, 380px);
+    height: clamp(100px, 34vh, 210px);
+    flex-shrink: 0;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background: #04202e;
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,.16),
+                0 10px 26px rgba(0,0,0,.45),
+                0 0 0 6px rgba(25,194,194,.16);
+  }
+  .marine-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn-mode {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    padding: 1rem 1.25rem;
+    text-align: left;
+    box-shadow: 0 8px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
+    transition: transform .12s ease, filter .12s ease;
+  }
+  .btn-mode:active { transform: scale(.97); filter: brightness(1.12); }
+  .seg-btn {
+    transition: all .15s ease;
+    border-radius: 9999px;
+    padding: .45rem 1.1rem;
+    font-weight: 700;
+  }
+  .seg-btn.active {
+    background: linear-gradient(135deg, #19c2c2, #0e8f9e);
+    color: #04202e;
+    box-shadow: 0 4px 14px rgba(25,194,194,.45);
+  }
+  .seg-btn:not(.active) { color: #9fd8e8; }
+
+  /* ---------- Screens ---------- */
+  .screen { display: none; position: fixed; inset: 0; z-index: 10; }
+  .screen.active { display: flex; }
+
+  /* Structural fallbacks so gameplay works even if the Tailwind CDN is slow/blocked */
+  #menu-screen, #ready-screen, #results-screen, #trivia-screen, #trivia-results-screen { flex-direction: column; align-items: center; }
+  #ready-screen, #results-screen, #trivia-results-screen, #countdown-screen { justify-content: center; }
+  #countdown-screen { align-items: center; }
+  #zone-pass, #zone-correct { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 30; }
+  #zone-pass { left: 0; }
+  #zone-correct { right: 0; }
+  .tap-hint.left-0 { left: 0; }
+  .tap-hint.right-0 { right: 0; }
+  .hu-hud { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: .75rem 1.25rem; z-index: 20; pointer-events: none; }
+  .hu-stage { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 3.25rem 4rem .5rem; }
+  #hu-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; text-align: center; max-height: 100%; }
+  #rotate-overlay { position: absolute; inset: 0; z-index: 40; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; padding: 0 2rem; }
+  #tr-answers { display: flex; flex-direction: column; gap: .75rem; }
+  .flash-layer { z-index: 15; }
+
+  /* ---------- Heads Up ---------- */
+  #headsup-screen { touch-action: manipulation; }
+  .card-anim { transition: transform .28s ease, opacity .28s ease; }
+  .card-exit-right { transform: translateX(120vw) rotate(10deg); opacity: 0; }
+  .card-exit-left  { transform: translateX(-120vw) rotate(-10deg); opacity: 0; }
+  .flash-layer { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .1s; }
+  .flash-green { background: radial-gradient(circle, rgba(34,197,94,.55), rgba(22,101,52,.75)); }
+  .flash-red   { background: radial-gradient(circle, rgba(248,113,113,.55), rgba(153,27,27,.75)); }
+  .flash-show  { opacity: 1; }
+
+  .tap-hint {
+    position: absolute; top: 0; bottom: 0; width: 34%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: .35rem; opacity: .38; pointer-events: none; font-weight: 800;
+  }
+
+  /* Rotate overlay visibility is controlled from JS (display:flex only in
+     heads-up mode + portrait); default hidden */
+  #rotate-overlay { display: none; }
+
+  @keyframes wiggle-rotate {
+    0%, 100% { transform: rotate(0deg); }
+    40%, 60% { transform: rotate(90deg); }
+  }
+  .rotate-phone { animation: wiggle-rotate 2s ease-in-out infinite; display: inline-block; }
+
+  @keyframes pop-in {
+    0% { transform: scale(.6); opacity: 0; }
+    70% { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .pop-in { animation: pop-in .3s ease-out both; }
+
+  @keyframes pulse-timer {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); color: #fca5a5; }
+  }
+  .timer-danger { animation: pulse-timer .8s ease-in-out infinite; }
+
+  /* ---------- Trivia ---------- */
+  .answer-btn {
+    border-radius: 1rem;
+    padding: .95rem 1rem;
+    background: linear-gradient(145deg, rgba(14,107,168,.85), rgba(6,62,102,.9));
+    box-shadow: 0 5px 16px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.18);
+    font-weight: 700;
+    text-align: left;
+    transition: transform .1s ease, background .15s ease;
+    border: 2px solid rgba(255,255,255,.12);
+  }
+  .answer-btn:active { transform: scale(.98); }
+  .answer-correct  { background: linear-gradient(145deg, #16a34a, #15803d) !important; border-color: #86efac !important; }
+  .answer-wrong    { background: linear-gradient(145deg, #dc2626, #991b1b) !important; border-color: #fca5a5 !important; }
+  .answer-dim      { opacity: .45; }
+</style>
+</head>
+<body class="overflow-hidden">
+
+<!-- ===================== Ambient bubbles ===================== -->
+<div class="bubble" style="left:8%;  width:14px; height:14px; animation-duration:11s; animation-delay:0s;"></div>
+<div class="bubble" style="left:22%; width:9px;  height:9px;  animation-duration:14s; animation-delay:3s;"></div>
+<div class="bubble" style="left:41%; width:18px; height:18px; animation-duration:10s; animation-delay:6s;"></div>
+<div class="bubble" style="left:63%; width:11px; height:11px; animation-duration:13s; animation-delay:1.5s;"></div>
+<div class="bubble" style="left:78%; width:16px; height:16px; animation-duration:12s; animation-delay:4.5s;"></div>
+<div class="bubble" style="left:90%; width:8px;  height:8px;  animation-duration:15s; animation-delay:8s;"></div>
+
+<!-- ===================== MAIN MENU ===================== -->
+<section id="menu-screen" class="screen active flex-col items-center overflow-y-auto" style="z-index:20;">
+  <!-- top wave decoration -->
+  <svg class="w-full flex-shrink-0" style="margin-bottom:-1px" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#19c2c2" fill-opacity="0.25" d="M0,64 C240,110 480,10 720,42 C960,74 1200,110 1440,58 L1440,0 L0,0 Z"></path>
+    <path fill="#19c2c2" fill-opacity="0.45" d="M0,34 C260,80 520,0 760,26 C1000,52 1240,84 1440,30 L1440,0 L0,0 Z"></path>
+  </svg>
+
+  <div class="w-full max-w-md px-6 pb-10 flex flex-col items-center relative z-10">
+    <div class="marine-icon floaty w-24 h-24 mt-2 mb-4">
+      <span class="emoji text-5xl">🐠</span>
+    </div>
+    <h1 class="text-4xl font-black tracking-tight text-center leading-tight"
+        style="text-shadow:0 4px 18px rgba(25,194,194,.55)">Sea of Fun</h1>
+    <p class="text-cyan-200/90 text-center mt-1 mb-6 text-sm font-medium">
+      Fish &amp; Marine Life of the Israeli Mediterranean 🌊
+    </p>
+
+    <!-- Time selector -->
+    <div class="w-full bg-white/5 backdrop-blur rounded-3xl p-4 mb-5 border border-white/10">
+      <p class="text-xs uppercase tracking-widest text-cyan-300 font-bold mb-3 text-center">⏱️ Round Length</p>
+      <div class="flex justify-center gap-2 bg-black/25 rounded-full p-1.5" id="time-selector">
+        <button class="seg-btn flex-1" data-time="60">60s</button>
+        <button class="seg-btn flex-1 active" data-time="90">90s</button>
+        <button class="seg-btn flex-1" data-time="120">120s</button>
+      </div>
+    </div>
+
+    <!-- Mode buttons -->
+    <p class="text-xs uppercase tracking-widest text-cyan-300 font-bold mb-3">🎮 Choose a Game</p>
+    <div class="w-full flex flex-col gap-3">
+      <button class="btn-mode text-white" style="background:linear-gradient(135deg,#0e7490,#155e75)" onclick="startHeadsUp('adults')">
+        <div class="flex items-center gap-4">
+          <div class="marine-icon w-14 h-14 flex-shrink-0"><span class="emoji text-3xl">🎣</span></div>
+          <div>
+            <div class="text-lg font-extrabold">Heads Up · Pros</div>
+            <div class="text-xs text-cyan-100/80">Real Israeli market fish — Denis, Lokus, Buri…</div>
+          </div>
+        </div>
+      </button>
+
+      <button class="btn-mode text-white" style="background:linear-gradient(135deg,#0d9488,#047857)" onclick="startHeadsUp('kids')">
+        <div class="flex items-center gap-4">
+          <div class="marine-icon w-14 h-14 flex-shrink-0"><span class="emoji text-3xl">🐬</span></div>
+          <div>
+            <div class="text-lg font-extrabold">Heads Up · Kids</div>
+            <div class="text-xs text-emerald-100/80">Dolphins, turtles &amp; friendly sea creatures</div>
+          </div>
+        </div>
+      </button>
+
+      <button class="btn-mode text-white" style="background:linear-gradient(135deg,#0369a1,#1e40af)" onclick="startHeadsUp('freedive')">
+        <div class="flex items-center gap-4">
+          <div class="marine-icon w-14 h-14 flex-shrink-0"><span class="emoji text-3xl">🤿</span></div>
+          <div>
+            <div class="text-lg font-extrabold">Heads Up · Free Dive</div>
+            <div class="text-xs text-sky-100/80">40 creatures divers meet — rays, morays, sharks…</div>
+          </div>
+        </div>
+      </button>
+
+      <button class="btn-mode text-white" style="background:linear-gradient(135deg,#4f46e5,#1d4ed8)" onclick="startTrivia()">
+        <div class="flex items-center gap-4">
+          <div class="marine-icon w-14 h-14 flex-shrink-0"><span class="emoji text-3xl">🧠</span></div>
+          <div>
+            <div class="text-lg font-extrabold">Marine Trivia</div>
+            <div class="text-xs text-indigo-100/80">How well do you know your fish?</div>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <p class="text-[11px] text-cyan-200/50 mt-6 text-center leading-relaxed">
+      Heads Up: hold the phone to your forehead 📱 — friends give clues!<br>
+      Best played in <b>landscape</b>. Trivia plays in portrait.<br>
+      <span class="text-cyan-200/40">📷 Species photos: Wikipedia / Wikimedia Commons</span>
+    </p>
+  </div>
+
+  <!-- bottom wave -->
+  <svg class="w-full mt-auto flex-shrink-0" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#021627" d="M0,30 C260,90 560,0 820,36 C1080,72 1300,80 1440,34 L1440,90 L0,90 Z"></path>
+  </svg>
+</section>
+
+<!-- ===================== HEADS UP: GET READY ===================== -->
+<section id="ready-screen" class="screen flex-col items-center justify-center px-6 text-center">
+  <div class="marine-icon w-20 h-20 mb-5"><span class="emoji text-4xl" id="ready-emoji">🎣</span></div>
+  <h2 class="text-2xl font-black mb-2" id="ready-title">Heads Up!</h2>
+  <p class="text-cyan-100/90 max-w-xs mb-1 text-sm">
+    <span class="rotate-phone text-2xl">📱</span>
+  </p>
+  <p class="text-cyan-100/90 max-w-xs mb-4 text-sm leading-relaxed">
+    Rotate to <b>landscape</b> and hold the phone to your <b>forehead</b>.<br>
+    Friends describe the creature — you guess it!
+  </p>
+  <div class="flex gap-3 text-xs font-bold mb-8">
+    <span class="px-3 py-1.5 rounded-full bg-red-500/25 text-red-200 border border-red-400/40">⬅️ Tap LEFT = Pass</span>
+    <span class="px-3 py-1.5 rounded-full bg-green-500/25 text-green-200 border border-green-400/40">Tap RIGHT = Correct ➡️</span>
+  </div>
+  <button onclick="beginCountdown()"
+          class="btn-mode text-lg font-extrabold text-slate-900 px-10 py-4"
+          style="background:linear-gradient(135deg,#2dd4bf,#19c2c2)">▶ Start</button>
+  <button onclick="goToMenu()" class="mt-4 text-cyan-300/70 text-sm font-semibold underline underline-offset-4">Back to menu</button>
+</section>
+
+<!-- ===================== HEADS UP: COUNTDOWN ===================== -->
+<section id="countdown-screen" class="screen items-center justify-center">
+  <div id="countdown-number" class="text-9xl font-black text-cyan-300 pop-in"
+       style="text-shadow:0 0 40px rgba(25,194,194,.7)">3</div>
+</section>
+
+<!-- ===================== HEADS UP: GAME ===================== -->
+<section id="headsup-screen" class="screen">
+  <!-- flash feedback layers -->
+  <div id="flash-green" class="flash-layer flash-green"></div>
+  <div id="flash-red"   class="flash-layer flash-red"></div>
+
+  <!-- tap zones -->
+  <div class="absolute inset-y-0 left-0 w-1/2 z-30" id="zone-pass"></div>
+  <div class="absolute inset-y-0 right-0 w-1/2 z-30" id="zone-correct"></div>
+
+  <!-- side hints -->
+  <div class="tap-hint left-0 text-red-300">
+    <span class="text-3xl">⬅️</span><span class="text-xs tracking-widest">PASS</span>
+  </div>
+  <div class="tap-hint right-0 text-green-300">
+    <span class="text-3xl">➡️</span><span class="text-xs tracking-widest">CORRECT</span>
+  </div>
+
+  <!-- HUD -->
+  <div class="hu-hud">
+    <span class="text-sm font-bold text-red-300">✗ <span id="hu-passed">0</span></span>
+    <span id="hu-timer" class="text-2xl font-black tabular-nums text-cyan-200">90</span>
+    <span class="text-sm font-bold text-green-300">✓ <span id="hu-correct">0</span></span>
+  </div>
+
+  <!-- card -->
+  <div class="hu-stage">
+    <div id="hu-card" class="card-anim max-w-full">
+      <div class="marine-icon w-20 h-20 md:w-28 md:h-28" id="hu-icon"><span class="emoji text-4xl">🐟</span></div>
+      <div id="hu-name" class="font-black leading-tight px-2"
+           style="font-size:clamp(2rem,8vw,4.5rem); text-shadow:0 4px 20px rgba(0,0,0,.5)">Denis</div>
+      <div id="hu-sub" class="text-cyan-200/90 font-bold" style="font-size:clamp(1rem,3.5vw,1.8rem)">Gilt-head Sea Bream</div>
+      <div id="hu-hebrew" class="text-amber-200 font-bold" dir="rtl" style="font-size:clamp(1.1rem,4vw,2rem)">דניס</div>
+    </div>
+  </div>
+
+  <!-- rotate reminder inside heads-up (portrait only) -->
+  <div id="rotate-overlay" style="background:rgba(2,18,35,.94)">
+    <span class="rotate-phone text-6xl">📱</span>
+    <p class="text-xl font-extrabold text-cyan-200">Rotate your phone to landscape!</p>
+    <p class="text-sm text-cyan-100/70">The timer keeps running…</p>
+  </div>
+</section>
+
+<!-- ===================== HEADS UP: RESULTS ===================== -->
+<section id="results-screen" class="screen flex-col items-center justify-center px-6 overflow-y-auto">
+  <h2 class="text-3xl font-black mb-1 pop-in">⏰ Time's Up!</h2>
+  <p class="text-cyan-200/80 text-sm mb-6" id="results-mode-label">Heads Up · Pros</p>
+
+  <div class="flex gap-4 mb-6">
+    <div class="bg-green-500/15 border border-green-400/40 rounded-3xl px-8 py-5 text-center">
+      <div class="text-5xl font-black text-green-300" id="res-correct">0</div>
+      <div class="text-xs font-bold tracking-widest text-green-200 mt-1">CORRECT ✓</div>
+    </div>
+    <div class="bg-red-500/15 border border-red-400/40 rounded-3xl px-8 py-5 text-center">
+      <div class="text-5xl font-black text-red-300" id="res-passed">0</div>
+      <div class="text-xs font-bold tracking-widest text-red-200 mt-1">PASSED ✗</div>
+    </div>
+  </div>
+
+  <div id="res-message" class="text-lg font-bold text-amber-200 mb-8 text-center">🐟 Nice fishing!</div>
+
+  <div class="flex flex-col gap-3 w-full max-w-xs">
+    <button onclick="replayLastMode()" class="btn-mode text-center font-extrabold text-slate-900"
+            style="background:linear-gradient(135deg,#2dd4bf,#19c2c2)">🔁 Play Again</button>
+    <button onclick="goToMenu()" class="btn-mode text-center font-extrabold text-white bg-white/10 border border-white/20">🏠 Main Menu</button>
+  </div>
+</section>
+
+<!-- ===================== TRIVIA ===================== -->
+<section id="trivia-screen" class="screen flex-col px-5 pt-4 pb-6 overflow-y-auto">
+  <div class="flex items-center justify-between mb-4 max-w-md w-full mx-auto">
+    <span class="text-sm font-bold text-cyan-300">Score: <span id="tr-score">0</span></span>
+    <span id="tr-timer" class="text-2xl font-black tabular-nums text-cyan-200">90</span>
+    <span class="text-sm font-bold text-cyan-300">Q<span id="tr-qnum">1</span></span>
+  </div>
+
+  <div class="max-w-md w-full mx-auto flex flex-col flex-1">
+    <div class="marine-icon w-16 h-16 mx-auto mb-4"><span class="emoji text-3xl">🧠</span></div>
+    <div class="bg-white/5 backdrop-blur border border-white/10 rounded-3xl p-5 mb-5">
+      <p id="tr-question" class="text-lg font-bold leading-snug text-center">Question text…</p>
+    </div>
+    <div id="tr-answers" class="flex flex-col gap-3"></div>
+  </div>
+</section>
+
+<!-- ===================== TRIVIA: RESULTS ===================== -->
+<section id="trivia-results-screen" class="screen flex-col items-center justify-center px-6">
+  <h2 class="text-3xl font-black mb-1 pop-in">🏁 Trivia Over!</h2>
+  <p class="text-cyan-200/80 text-sm mb-6">Marine Trivia</p>
+
+  <div class="bg-indigo-500/15 border border-indigo-400/40 rounded-3xl px-10 py-6 text-center mb-4">
+    <div class="text-6xl font-black text-indigo-200" id="tr-final-score">0</div>
+    <div class="text-xs font-bold tracking-widest text-indigo-200 mt-1">CORRECT ANSWERS</div>
+  </div>
+  <p class="text-sm text-cyan-200/70 mb-8">out of <span id="tr-final-total">0</span> questions answered</p>
+
+  <div class="flex flex-col gap-3 w-full max-w-xs">
+    <button onclick="startTrivia()" class="btn-mode text-center font-extrabold text-slate-900"
+            style="background:linear-gradient(135deg,#2dd4bf,#19c2c2)">🔁 Play Again</button>
+    <button onclick="goToMenu()" class="btn-mode text-center font-extrabold text-white bg-white/10 border border-white/20">🏠 Main Menu</button>
+  </div>
+</section>
+
+<script>
+/* =====================================================
+   DATA
+===================================================== */
+const DECK_ADULTS = [
+  { name: "Denis",            sub: "Gilt-head Sea Bream",    hebrew: "דניס",              emoji: "🐟", color: "#c0c8d8", wiki: "Gilt-head bream" },
+  { name: "Labrak",           sub: "European Sea Bass",      hebrew: "לברק",              emoji: "🐟", color: "#9fb6c9", wiki: "European bass" },
+  { name: "Buri",             sub: "Flathead Grey Mullet",   hebrew: "בורי",              emoji: "🐟", color: "#8fa3ad", wiki: "Flathead grey mullet" },
+  { name: "Lokus",            sub: "White Grouper",          hebrew: "לוקוס",             emoji: "🐠", color: "#b7a98a", wiki: "White grouper" },
+  { name: "Barbunia",         sub: "Red Mullet · Sultan Ibrahim", hebrew: "ברבוניה",     emoji: "🐠", color: "#e8836f", wiki: "Red mullet" },
+  { name: "Marmir",           sub: "Striped Seabream",       hebrew: "מרמיר",             emoji: "🐟", color: "#d9d2b0", wiki: "Lithognathus mormyrus" },
+  { name: "Saragus",          sub: "White Seabream",         hebrew: "סרגוס",             emoji: "🐟", color: "#cfd6da", wiki: "Diplodus sargus" },
+  { name: "Intias",           sub: "Greater Amberjack",      hebrew: "אינטיאס",           emoji: "🐡", color: "#7fa8c9", wiki: "Greater amberjack" },
+  { name: "Tarachon",         sub: "Bluefish",               hebrew: "טרחון",             emoji: "🐟", color: "#6f9fd8", wiki: "Bluefish" },
+  { name: "Aras",             sub: "Marbled Spinefoot",      hebrew: "ארס",               emoji: "🐠", color: "#a3b86c", wiki: "Siganus rivulatus" },
+];
+
+const DECK_KIDS = [
+  { name: "Dolphin",    sub: "",  hebrew: "דּוֹלְפִין",   emoji: "🐬", color: "#7dd3fc", wiki: "Common bottlenose dolphin" },
+  { name: "Sea Turtle", sub: "",  hebrew: "צָב יָם",     emoji: "🐢", color: "#86efac", wiki: "Green sea turtle" },
+  { name: "Octopus",    sub: "",  hebrew: "תְּמָנוּן",   emoji: "🐙", color: "#f0abfc", wiki: "Common octopus" },
+  { name: "Crab",       sub: "",  hebrew: "סַרְטָן",     emoji: "🦀", color: "#fca5a5", wiki: "Crab" },
+  { name: "Starfish",   sub: "",  hebrew: "כּוֹכַב יָם", emoji: "⭐", color: "#fde68a", wiki: "Starfish" },
+  { name: "Shark",      sub: "",  hebrew: "כָּרִישׁ",    emoji: "🦈", color: "#94a3b8", wiki: "Great white shark" },
+  { name: "Tuna",       sub: "",  hebrew: "טוּנָה",      emoji: "🐟", color: "#93c5fd", wiki: "Atlantic bluefin tuna" },
+  { name: "Sardine",    sub: "",  hebrew: "סַרְדִּין",   emoji: "🐟", color: "#a5f3fc", wiki: "Sardine" },
+];
+
+const DECK_FREEDIVE = [
+  // Reef & rocky-bottom fish
+  { name: "Lionfish",         sub: "Devil Firefish · venomous invader", hebrew: "זהרון",           emoji: "🐠", color: "#e07a5f" , wiki: "Pterois miles" },
+  { name: "Dusky Grouper",    sub: "The legendary black Lokus",         hebrew: "לוקוס שחור",      emoji: "🐠", color: "#6b5b45" , wiki: "Dusky grouper" },
+  { name: "Moray Eel",        sub: "Peeks out of reef holes",           hebrew: "מורנה",            emoji: "🐍", color: "#8a9a5b" , wiki: "Mediterranean moray" },
+  { name: "Barracuda",        sub: "Silver torpedo with fangs",         hebrew: "ברקודה",           emoji: "🐟", color: "#b0bec5" , wiki: "Sphyraena sphyraena" },
+  { name: "Scorpionfish",     sub: "Camouflage master · venomous",      hebrew: "עקרבנון",          emoji: "🦂", color: "#a85e4a" , wiki: "Scorpaena scrofa" },
+  { name: "Parrotfish",       sub: "Crunches rock with its beak",       hebrew: "דג תוכי",          emoji: "🦜", color: "#4db6ac" , wiki: "Sparisoma cretense" },
+  { name: "Rainbow Wrasse",   sub: "Tiny neon reef darter",             hebrew: "שפתן הקשת",       emoji: "🌈", color: "#ba68c8" , wiki: "Coris julis" },
+  { name: "Damselfish",       sub: "Dark clouds over every reef",       hebrew: "עלמית",            emoji: "🐠", color: "#455a64" , wiki: "Chromis chromis" },
+  { name: "Blenny",           sub: "Big-eyed tide-pool clown",          hebrew: "קרנון",            emoji: "🐟", color: "#90a4ae" , wiki: "Combtooth blenny" },
+  { name: "Painted Comber",   sub: "Striped mini grouper",              hebrew: "דקרנון",           emoji: "🐠", color: "#7986cb" , wiki: "Painted comber" },
+  { name: "Grey Triggerfish", sub: "Locks itself into crevices",        hebrew: "נצרן",             emoji: "🐟", color: "#9e9e9e" , wiki: "Grey triggerfish" },
+  { name: "Salema",           sub: "Golden-striped shallow schools",    hebrew: "סלפה",             emoji: "🐟", color: "#e6c26e" , wiki: "Salema porgy" },
+  { name: "Bogue",            sub: "Endless silver midwater schools",   hebrew: "בוגה",             emoji: "🐟", color: "#c5cae9" , wiki: "Boops boops" },
+  { name: "Cornetfish",       sub: "Meter-long invasive drinking straw", hebrew: "חצוצרן",          emoji: "🎺", color: "#8d9e78" , wiki: "Bluespotted cornetfish" },
+  { name: "Garfish",          sub: "Needle-nosed surface flash",        hebrew: "זרגן",             emoji: "🪡", color: "#80cbc4" , wiki: "Garfish" },
+  { name: "Pufferfish",       sub: "Toxic invasive balloon",            hebrew: "נפוחית",           emoji: "🐡", color: "#bcaaa4" , wiki: "Lagocephalus sceleratus" },
+  { name: "Flying Fish",      sub: "Glides over the waves",             hebrew: "דג מעופף",         emoji: "🐟", color: "#81d4fa" , wiki: "Flying fish" },
+  { name: "Sole",             sub: '"Moses fish" hiding in the sand',   hebrew: "דג משה רבנו",     emoji: "🐟", color: "#d7ccc8" , wiki: "Common sole" },
+  { name: "Seahorse",         sub: "Rare seagrass treasure",            hebrew: "סוסון ים",         emoji: "🐴", color: "#ffcc80" , wiki: "Seahorse" },
+  { name: "Loggerhead Turtle", sub: "Nests on Israeli beaches",         hebrew: "צב ים חום",       emoji: "🐢", color: "#a9905d" , wiki: "Loggerhead sea turtle" },
+  // Sharks & rays
+  { name: "Sandbar Shark",    sub: "Winter gathering off Hadera",       hebrew: "כריש סנפירתן",    emoji: "🦈", color: "#78909c" , wiki: "Sandbar shark" },
+  { name: "Dusky Shark",      sub: "Gentle giant of the power plant",   hebrew: "כריש אפרפר",      emoji: "🦈", color: "#607d8b" , wiki: "Dusky shark" },
+  { name: "Angel Shark",      sub: "Flat shark buried in sand",         hebrew: "מלאכית",           emoji: "🦈", color: "#a1887f" , wiki: "Angelshark" },
+  { name: "Common Stingray",  sub: "Sand-colored with a whip tail",     hebrew: "טריגון",           emoji: "🪁", color: "#bdb76b" , wiki: "Common stingray" },
+  { name: "Eagle Ray",        sub: "Spotted wings flying underwater",   hebrew: "עיטרן",            emoji: "🪁", color: "#5c6bc0" , wiki: "Common eagle ray" },
+  { name: "Guitarfish",       sub: "Half shark, half ray",              hebrew: "גיטרן",            emoji: "🎸", color: "#8d6e63" , wiki: "Rhinobatos rhinobatos" },
+  { name: "Electric Ray",     sub: "Delivers a real shock",             hebrew: "רעדן",             emoji: "⚡", color: "#fff176" , wiki: "Common torpedo" },
+  // Big pelagics
+  { name: "Swordfish",        sub: "The gladiator of the deep blue",    hebrew: "דג חרב",           emoji: "🗡️", color: "#90caf9" , wiki: "Swordfish" },
+  { name: "Bluefin Tuna",     sub: "1,000-pound Mediterranean rocket",  hebrew: "טונה כחולת סנפיר", emoji: "🐟", color: "#3f51b5" , wiki: "Atlantic bluefin tuna" },
+  { name: "Bonito",           sub: "The beloved Palamida",              hebrew: "פלמידה",           emoji: "🐟", color: "#7e99b8" , wiki: "Atlantic bonito" },
+  { name: "Mackerel",         sub: "Tiger-striped speedster",           hebrew: "קוליאס",           emoji: "🐟", color: "#4dd0e1" , wiki: "Atlantic chub mackerel" },
+  // Invertebrates & friends
+  { name: "Cuttlefish",       sub: "Color-changing hypnotist",          hebrew: "ספיה",             emoji: "🦑", color: "#ce93d8" , wiki: "Common cuttlefish" },
+  { name: "Squid",            sub: "Jet-propelled night hunter",        hebrew: "דיונון",           emoji: "🦑", color: "#f48fb1" , wiki: "European squid" },
+  { name: "Nudibranch",       sub: "Psychedelic sea slug",              hebrew: "חשופית ים",       emoji: "🐌", color: "#ff8a65" , wiki: "Nudibranch" },
+  { name: "Sea Urchin",       sub: "Don't step on it!",                 hebrew: "קיפוד ים",         emoji: "🦔", color: "#4a4a5a" , wiki: "Sea urchin" },
+  { name: "Nomad Jellyfish",  sub: "The summer swarm stinger",          hebrew: "מדוזה נודדת",     emoji: "🎐", color: "#b3e5fc" , wiki: "Rhopilema nomadica" },
+  { name: "Sea Anemone",      sub: "Flower that stings",                hebrew: "שושנת ים",        emoji: "🌸", color: "#f06292" , wiki: "Sea anemone" },
+  { name: "Hermit Crab",      sub: "Lives in a borrowed shell",         hebrew: "סרטן נזיר",       emoji: "🐚", color: "#ffab91" , wiki: "Hermit crab" },
+  { name: "Spiny Lobster",    sub: "Antennae poking from the cave",     hebrew: "סרטן קוצני",      emoji: "🦞", color: "#e57373" , wiki: "European spiny lobster" },
+  { name: "Monk Seal",        sub: "Rarest celebrity visitor",          hebrew: "כלב ים נזירי",    emoji: "🦭", color: "#b0a695" , wiki: "Mediterranean monk seal" },
+];
+
+const TRIVIA = [
+  {
+    q: 'Which local fish is notoriously known as the "White Grouper"?',
+    answers: ["Lokus", "Denis", "Buri", "Labrak"],
+    correct: 0,
+  },
+  {
+    q: 'The Arabic name "Musht" (meaning comb) refers to which famous Sea of Galilee fish?',
+    answers: ["St. Peter's Fish / Amnon", "Carp", "Sardine", "Red Mullet"],
+    correct: 0,
+  },
+  {
+    q: 'What type of marine life is a "Barbunia"?',
+    answers: ["Red Mullet", "Crab", "Shark", "Sea Bass"],
+    correct: 0,
+  },
+  {
+    q: "Which massive fish travels to the Mediterranean Sea to spawn and can weigh over 1,000 lbs?",
+    answers: ["Bluefin Tuna", "Great White Shark", "Manta Ray", "Swordfish"],
+    correct: 0,
+  },
+  {
+    q: "What is the main ingredient used in traditional Ashkenazi Gefilte Fish?",
+    answers: ["Carp", "Salmon", "Buri", "Tilapia"],
+    correct: 0,
+  },
+];
+
+/* =====================================================
+   SPECIES PHOTOS (Wikipedia / Wikimedia Commons)
+   Each deck entry names its Wikipedia article; we batch-query the
+   MediaWiki pageimages API (CORS-enabled) for HQ lead photos and
+   cache the URL map in localStorage. If the network or a single
+   image fails, cards fall back to the emoji icon.
+===================================================== */
+const PHOTOS = {};                 // wiki title (as written in decks) -> image URL
+const PHOTO_CACHE_KEY = "seafun-photos-v1";
+const PHOTO_CACHE_TTL = 7 * 24 * 3600 * 1000;
+
+function allWikiTitles() {
+  const titles = new Set();
+  [DECK_ADULTS, DECK_KIDS, DECK_FREEDIVE].forEach((d) =>
+    d.forEach((e) => e.wiki && titles.add(e.wiki)));
+  return [...titles];
+}
+
+async function loadPhotos() {
+  // serve from cache when fresh
+  try {
+    const cached = JSON.parse(localStorage.getItem(PHOTO_CACHE_KEY) || "null");
+    if (cached && Date.now() - cached.ts < PHOTO_CACHE_TTL) {
+      Object.assign(PHOTOS, cached.map);
+      return;
+    }
+  } catch (e) {}
+
+  const titles = allWikiTitles();
+  const batches = [];
+  for (let i = 0; i < titles.length; i += 50) batches.push(titles.slice(i, i + 50));
+
+  for (const batch of batches) {
+    try {
+      const url = "https://en.wikipedia.org/w/api.php" +
+        "?action=query&format=json&formatversion=2&origin=*&redirects=1" +
+        "&prop=pageimages&piprop=thumbnail&pithumbsize=900" +
+        "&titles=" + encodeURIComponent(batch.join("|"));
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const data = await res.json();
+      const q = data.query || {};
+      // map final page titles back to the titles we asked for
+      const back = {};                          // final title -> requested title
+      batch.forEach((t) => (back[t] = t));
+      (q.normalized || []).forEach((n) => { back[n.to] = back[n.from] || n.from; });
+      (q.redirects || []).forEach((r) => { back[r.to] = back[r.from] || r.from; });
+      (q.pages || []).forEach((p) => {
+        const requested = back[p.title];
+        if (requested && p.thumbnail && p.thumbnail.source) {
+          PHOTOS[requested] = p.thumbnail.source;
+        }
+      });
+    } catch (e) { /* offline — emoji fallback stays */ }
+  }
+
+  try {
+    localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify({ ts: Date.now(), map: PHOTOS }));
+  } catch (e) {}
+}
+
+function preloadDeckPhotos(deck) {
+  deck.forEach((e) => {
+    const src = e.wiki && PHOTOS[e.wiki];
+    if (src) { const img = new Image(); img.src = src; }
+  });
+}
+
+const photosReady = loadPhotos();
+
+/* =====================================================
+   STATE
+===================================================== */
+const state = {
+  duration: 90,       // seconds, from time selector
+  mode: null,         // 'adults' | 'kids' | 'trivia'
+  timeLeft: 0,
+  timerId: null,
+  // heads up
+  deck: [],
+  deckIdx: 0,
+  correct: 0,
+  passed: 0,
+  cardLocked: false,
+  // trivia
+  triviaQueue: [],
+  triviaIdx: 0,
+  triviaScore: 0,
+  triviaAnswered: 0,
+  triviaLocked: false,
+};
+
+const $ = (id) => document.getElementById(id);
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+  $(id).classList.add("active");
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function stopTimer() {
+  if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+}
+
+function fmtTime(s) { return String(s); }
+
+/* =====================================================
+   TIME SELECTOR
+===================================================== */
+document.querySelectorAll("#time-selector .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#time-selector .seg-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.duration = parseInt(btn.dataset.time, 10);
+  });
+});
+
+/* =====================================================
+   NAVIGATION
+===================================================== */
+function goToMenu() {
+  stopTimer();
+  unlockOrientation();
+  showScreen("menu-screen");
+}
+
+function replayLastMode() {
+  if (state.mode === "trivia") startTrivia();
+  else startHeadsUp(state.mode);
+}
+
+/* =====================================================
+   ORIENTATION HELPERS (best-effort; APIs often blocked)
+===================================================== */
+async function tryLandscape() {
+  try {
+    if (document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    }
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock("landscape");
+    }
+  } catch (e) { /* silently ignored — rotate overlay covers this case */ }
+}
+
+function unlockOrientation() {
+  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+}
+
+function updateRotateOverlay() {
+  const overlay = $("rotate-overlay");
+  const inHeadsUp = $("headsup-screen").classList.contains("active");
+  const isPortrait = window.matchMedia("(orientation: portrait)").matches;
+  overlay.style.display = inHeadsUp && isPortrait ? "flex" : "none";
+}
+window.matchMedia("(orientation: portrait)").addEventListener("change", updateRotateOverlay);
+window.addEventListener("resize", updateRotateOverlay);
+
+/* =====================================================
+   HEADS UP MODES
+===================================================== */
+const HEADSUP_MODES = {
+  adults:   { deck: () => DECK_ADULTS,   emoji: "🎣", label: "Heads Up · Pros" },
+  kids:     { deck: () => DECK_KIDS,     emoji: "🐬", label: "Heads Up · Kids" },
+  freedive: { deck: () => DECK_FREEDIVE, emoji: "🤿", label: "Heads Up · Free Dive" },
+};
+
+function startHeadsUp(which) {
+  state.mode = which;
+  $("ready-emoji").textContent = HEADSUP_MODES[which].emoji;
+  $("ready-title").textContent = HEADSUP_MODES[which].label;
+  showScreen("ready-screen");
+  // warm the browser cache while players read the instructions
+  photosReady.then(() => preloadDeckPhotos(HEADSUP_MODES[which].deck()));
+}
+
+function beginCountdown() {
+  tryLandscape();
+  showScreen("countdown-screen");
+  let n = 3;
+  const el = $("countdown-number");
+  const tick = () => {
+    if (n === 0) { launchHeadsUpRound(); return; }
+    el.textContent = n;
+    el.classList.remove("pop-in");
+    void el.offsetWidth; // restart animation
+    el.classList.add("pop-in");
+    n--;
+    setTimeout(tick, 800);
+  };
+  tick();
+}
+
+function launchHeadsUpRound() {
+  state.deck = shuffle(HEADSUP_MODES[state.mode].deck());
+  state.deckIdx = 0;
+  state.correct = 0;
+  state.passed = 0;
+  state.cardLocked = false;
+  state.timeLeft = state.duration;
+
+  $("hu-correct").textContent = "0";
+  $("hu-passed").textContent = "0";
+  const timerEl = $("hu-timer");
+  timerEl.textContent = fmtTime(state.timeLeft);
+  timerEl.classList.remove("timer-danger");
+
+  renderHeadsUpCard();
+  showScreen("headsup-screen");
+  updateRotateOverlay();
+
+  stopTimer();
+  state.timerId = setInterval(() => {
+    state.timeLeft--;
+    timerEl.textContent = fmtTime(Math.max(0, state.timeLeft));
+    if (state.timeLeft <= 10) timerEl.classList.add("timer-danger");
+    if (state.timeLeft <= 0) endHeadsUpRound();
+  }, 1000);
+}
+
+function currentCard() {
+  return state.deck[state.deckIdx % state.deck.length];
+}
+
+function renderHeadsUpCard() {
+  // reshuffle when deck is exhausted so long rounds never run dry
+  if (state.deckIdx > 0 && state.deckIdx % state.deck.length === 0) {
+    state.deck = shuffle(state.deck);
+  }
+  const item = currentCard();
+  const card = $("hu-card");
+  card.classList.remove("card-exit-right", "card-exit-left");
+
+  const icon = $("hu-icon");
+  const photo = item.wiki && PHOTOS[item.wiki];
+  if (photo) {
+    icon.className = "marine-photo";
+    icon.style.boxShadow =
+      `inset 0 0 0 3px rgba(255,255,255,.16), 0 10px 26px rgba(0,0,0,.45), 0 0 0 6px ${item.color}66`;
+    const img = document.createElement("img");
+    img.src = photo;
+    img.alt = item.name;
+    // a broken image URL degrades to the emoji icon for this species
+    img.onerror = () => { delete PHOTOS[item.wiki]; showEmojiIcon(icon, item); };
+    icon.replaceChildren(img);
+  } else {
+    showEmojiIcon(icon, item);
+  }
+  $("hu-name").textContent = item.name;
+
+  const sub = $("hu-sub");
+  sub.textContent = item.sub || "";
+  sub.style.display = item.sub ? "" : "none";
+
+  $("hu-hebrew").textContent = item.hebrew || "";
+
+  card.classList.remove("pop-in");
+  void card.offsetWidth;
+  card.classList.add("pop-in");
+}
+
+function showEmojiIcon(icon, item) {
+  icon.className = "marine-icon w-20 h-20 md:w-28 md:h-28";
+  icon.style.boxShadow =
+    `inset 0 0 0 3px rgba(255,255,255,.14), 0 10px 26px rgba(0,0,0,.38), 0 0 0 6px ${item.color}55`;
+  icon.innerHTML = `<span class="emoji" style="font-size:clamp(2rem,6vw,3.5rem)">${item.emoji}</span>`;
+}
+
+function flash(kind) {
+  const el = $(kind === "correct" ? "flash-green" : "flash-red");
+  el.classList.add("flash-show");
+  setTimeout(() => el.classList.remove("flash-show"), 240);
+  if (navigator.vibrate) navigator.vibrate(kind === "correct" ? 40 : [20, 40, 20]);
+}
+
+function answerCard(kind) {
+  if (state.cardLocked || !$("headsup-screen").classList.contains("active")) return;
+  state.cardLocked = true;
+
+  if (kind === "correct") {
+    state.correct++;
+    $("hu-correct").textContent = state.correct;
+  } else {
+    state.passed++;
+    $("hu-passed").textContent = state.passed;
+  }
+  flash(kind);
+
+  const card = $("hu-card");
+  card.classList.remove("pop-in");
+  card.classList.add(kind === "correct" ? "card-exit-right" : "card-exit-left");
+
+  setTimeout(() => {
+    state.deckIdx++;
+    renderHeadsUpCard();
+    state.cardLocked = false;
+  }, 300);
+}
+
+$("zone-correct").addEventListener("pointerdown", () => answerCard("correct"));
+$("zone-pass").addEventListener("pointerdown", () => answerCard("pass"));
+
+function endHeadsUpRound() {
+  stopTimer();
+  unlockOrientation();
+
+  $("res-correct").textContent = state.correct;
+  $("res-passed").textContent = state.passed;
+  $("results-mode-label").textContent = HEADSUP_MODES[state.mode].label;
+
+  const total = state.correct + state.passed;
+  const msg =
+    state.correct >= 12 ? "🏆 Master fisherman of the Mediterranean!" :
+    state.correct >= 7  ? "🐬 Impressive haul — the shuk would be proud!" :
+    state.correct >= 3  ? "🐟 Nice fishing! Keep casting." :
+    total === 0         ? "🦀 The fish got away this time…" :
+                          "🎣 A slow day at sea — try again!";
+  $("res-message").textContent = msg;
+  showScreen("results-screen");
+}
+
+/* =====================================================
+   TRIVIA MODE
+===================================================== */
+function startTrivia() {
+  state.mode = "trivia";
+  state.triviaQueue = shuffle(TRIVIA);
+  state.triviaIdx = 0;
+  state.triviaScore = 0;
+  state.triviaAnswered = 0;
+  state.triviaLocked = false;
+  state.timeLeft = state.duration;
+
+  $("tr-score").textContent = "0";
+  const timerEl = $("tr-timer");
+  timerEl.textContent = fmtTime(state.timeLeft);
+  timerEl.classList.remove("timer-danger");
+
+  renderTriviaQuestion();
+  showScreen("trivia-screen");
+
+  stopTimer();
+  state.timerId = setInterval(() => {
+    state.timeLeft--;
+    timerEl.textContent = fmtTime(Math.max(0, state.timeLeft));
+    if (state.timeLeft <= 10) timerEl.classList.add("timer-danger");
+    if (state.timeLeft <= 0) endTrivia();
+  }, 1000);
+}
+
+function renderTriviaQuestion() {
+  // reshuffle and loop when all questions used, so the timer decides the end
+  if (state.triviaIdx > 0 && state.triviaIdx % state.triviaQueue.length === 0) {
+    state.triviaQueue = shuffle(state.triviaQueue);
+  }
+  const item = state.triviaQueue[state.triviaIdx % state.triviaQueue.length];
+
+  $("tr-qnum").textContent = state.triviaAnswered + 1;
+  $("tr-question").textContent = item.q;
+
+  // shuffle answer positions each render
+  const order = shuffle(item.answers.map((_, i) => i));
+  const box = $("tr-answers");
+  box.innerHTML = "";
+  order.forEach((origIdx, pos) => {
+    const btn = document.createElement("button");
+    btn.className = "answer-btn text-white pop-in";
+    btn.style.animationDelay = `${pos * 60}ms`;
+    btn.innerHTML = `<span class="text-cyan-300 mr-2">${"ABCD"[pos]}.</span>${item.answers[origIdx]}`;
+    btn.addEventListener("click", () => answerTrivia(btn, origIdx === item.correct, box));
+    box.appendChild(btn);
+  });
+  state.triviaLocked = false;
+}
+
+function answerTrivia(btn, isCorrect, box) {
+  if (state.triviaLocked) return;
+  state.triviaLocked = true;
+  state.triviaAnswered++;
+
+  const buttons = [...box.children];
+  buttons.forEach((b) => (b.disabled = true));
+
+  if (isCorrect) {
+    btn.classList.add("answer-correct");
+    state.triviaScore++;
+    $("tr-score").textContent = state.triviaScore;
+    if (navigator.vibrate) navigator.vibrate(40);
+  } else {
+    btn.classList.add("answer-wrong");
+    // reveal the correct one
+    const item = state.triviaQueue[state.triviaIdx % state.triviaQueue.length];
+    buttons.forEach((b) => {
+      if (b.textContent.includes(item.answers[item.correct])) b.classList.add("answer-correct");
+      else if (b !== btn) b.classList.add("answer-dim");
+    });
+    if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+  }
+
+  setTimeout(() => {
+    if (state.timeLeft <= 0) return; // timer already ended the game
+    state.triviaIdx++;
+    renderTriviaQuestion();
+  }, 1100);
+}
+
+function endTrivia() {
+  stopTimer();
+  $("tr-final-score").textContent = state.triviaScore;
+  $("tr-final-total").textContent = state.triviaAnswered;
+  showScreen("trivia-results-screen");
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "fish-up",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sea of Fun — Mediterranean fish party game (single-file web app)",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1"
+  }
+}

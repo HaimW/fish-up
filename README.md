@@ -1,0 +1,26 @@
+# Sea of Fun 🐟 — Mediterranean Party Game
+
+A mobile-first, single-file web party game themed around fish and marine life of the
+Israeli Mediterranean coast.
+
+## Play
+
+Open `index.html` in any modern browser (no build step, no server needed).
+Tailwind CSS is loaded from its CDN; core gameplay layout also works offline
+thanks to built-in fallback styles.
+
+## Game modes
+
+| Mode | Style | Deck |
+|------|-------|------|
+| Heads Up · Pros | Landscape, phone on forehead | Israeli market fish (Denis, Lokus, Buri, Barbunia…) |
+| Heads Up · Kids | Landscape, phone on forehead | Easy marine life (Dolphin, Sea Turtle, Octopus…) with Hebrew |
+| Marine Trivia | Portrait, multiple choice | Local fish knowledge questions |
+
+## Controls
+
+- **Round length**: 60s / 90s / 120s selector on the main menu.
+- **Heads Up**: tap the **right** half of the screen for *Correct* (green flash),
+  the **left** half for *Pass* (red flash). Score summary at time-up.
+- **Trivia**: tap an answer, get instant green/red feedback, auto-advance.
+  The timer runs in the background; final score shows when time is up.

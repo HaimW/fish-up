@@ -34,3 +34,27 @@ a photo is missing, the card falls back to its styled emoji icon.
   the **left** half for *Pass* (red flash). Score summary at time-up.
 - **Trivia**: tap an answer, get instant green/red feedback, auto-advance.
   The timer runs in the background; final score shows when time is up.
+
+## Tests
+
+End-to-end tests run the real game in headless Chromium via
+[Playwright](https://playwright.dev). They stub the two external calls
+(Tailwind CDN + Wikipedia API) with request interception, so the suite is
+hermetic — no network, fully deterministic — and covers the menu, all game
+flows, deck integrity, and the photo/emoji-fallback logic.
+
+```bash
+npm install
+npx playwright install --with-deps chromium   # first run only
+npm test
+```
+
+## Continuous integration & deployment
+
+`.github/workflows/ci.yml` runs the Playwright suite on every push and pull
+request. On the default branch, once tests pass, it publishes `index.html`
+to **GitHub Pages** using the official Pages actions.
+
+To enable it (one time): repo **Settings → Pages → Build and deployment →
+Source → GitHub Actions**. After that, every green push auto-deploys to
+`https://haimw.github.io/fish-up/`.

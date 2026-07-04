@@ -68,6 +68,25 @@
   .marine-icon svg { width: 62%; height: 62%; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
   .marine-icon .emoji { line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
 
+  /* Real-photo frame used on heads-up cards when a Wikipedia photo is available */
+  .marine-photo {
+    width: clamp(200px, 38vw, 380px);
+    height: clamp(100px, 34vh, 210px);
+    flex-shrink: 0;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background: #04202e;
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,.16),
+                0 10px 26px rgba(0,0,0,.45),
+                0 0 0 6px rgba(25,194,194,.16);
+  }
+  .marine-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
   /* ---------- Buttons ---------- */
   .btn-mode {
     position: relative;
@@ -106,8 +125,8 @@
   .tap-hint.left-0 { left: 0; }
   .tap-hint.right-0 { right: 0; }
   .hu-hud { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: .75rem 1.25rem; z-index: 20; pointer-events: none; }
-  .hu-stage { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0 4rem; }
-  #hu-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; text-align: center; }
+  .hu-stage { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 3.25rem 4rem .5rem; }
+  #hu-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; text-align: center; max-height: 100%; }
   #rotate-overlay { position: absolute; inset: 0; z-index: 40; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; padding: 0 2rem; }
   #tr-answers { display: flex; flex-direction: column; gap: .75rem; }
   .flash-layer { z-index: 15; }
@@ -252,7 +271,8 @@
 
     <p class="text-[11px] text-cyan-200/50 mt-6 text-center leading-relaxed">
       Heads Up: hold the phone to your forehead 📱 — friends give clues!<br>
-      Best played in <b>landscape</b>. Trivia plays in portrait.
+      Best played in <b>landscape</b>. Trivia plays in portrait.<br>
+      <span class="text-cyan-200/40">📷 Species photos: Wikipedia / Wikimedia Commons</span>
     </p>
   </div>
 
@@ -398,74 +418,74 @@
    DATA
 ===================================================== */
 const DECK_ADULTS = [
-  { name: "Denis",            sub: "Gilt-head Sea Bream",    hebrew: "דניס",              emoji: "🐟", color: "#c0c8d8" },
-  { name: "Labrak",           sub: "European Sea Bass",      hebrew: "לברק",              emoji: "🐟", color: "#9fb6c9" },
-  { name: "Buri",             sub: "Flathead Grey Mullet",   hebrew: "בורי",              emoji: "🐟", color: "#8fa3ad" },
-  { name: "Lokus",            sub: "White Grouper",          hebrew: "לוקוס",             emoji: "🐠", color: "#b7a98a" },
-  { name: "Barbunia",         sub: "Red Mullet · Sultan Ibrahim", hebrew: "ברבוניה",     emoji: "🐠", color: "#e8836f" },
-  { name: "Marmir",           sub: "Striped Seabream",       hebrew: "מרמיר",             emoji: "🐟", color: "#d9d2b0" },
-  { name: "Saragus",          sub: "White Seabream",         hebrew: "סרגוס",             emoji: "🐟", color: "#cfd6da" },
-  { name: "Intias",           sub: "Greater Amberjack",      hebrew: "אינטיאס",           emoji: "🐡", color: "#7fa8c9" },
-  { name: "Tarachon",         sub: "Bluefish",               hebrew: "טרחון",             emoji: "🐟", color: "#6f9fd8" },
-  { name: "Aras",             sub: "Marbled Spinefoot",      hebrew: "ארס",               emoji: "🐠", color: "#a3b86c" },
+  { name: "Denis",            sub: "Gilt-head Sea Bream",    hebrew: "דניס",              emoji: "🐟", color: "#c0c8d8", wiki: "Gilt-head bream" },
+  { name: "Labrak",           sub: "European Sea Bass",      hebrew: "לברק",              emoji: "🐟", color: "#9fb6c9", wiki: "European bass" },
+  { name: "Buri",             sub: "Flathead Grey Mullet",   hebrew: "בורי",              emoji: "🐟", color: "#8fa3ad", wiki: "Flathead grey mullet" },
+  { name: "Lokus",            sub: "White Grouper",          hebrew: "לוקוס",             emoji: "🐠", color: "#b7a98a", wiki: "White grouper" },
+  { name: "Barbunia",         sub: "Red Mullet · Sultan Ibrahim", hebrew: "ברבוניה",     emoji: "🐠", color: "#e8836f", wiki: "Red mullet" },
+  { name: "Marmir",           sub: "Striped Seabream",       hebrew: "מרמיר",             emoji: "🐟", color: "#d9d2b0", wiki: "Lithognathus mormyrus" },
+  { name: "Saragus",          sub: "White Seabream",         hebrew: "סרגוס",             emoji: "🐟", color: "#cfd6da", wiki: "Diplodus sargus" },
+  { name: "Intias",           sub: "Greater Amberjack",      hebrew: "אינטיאס",           emoji: "🐡", color: "#7fa8c9", wiki: "Greater amberjack" },
+  { name: "Tarachon",         sub: "Bluefish",               hebrew: "טרחון",             emoji: "🐟", color: "#6f9fd8", wiki: "Bluefish" },
+  { name: "Aras",             sub: "Marbled Spinefoot",      hebrew: "ארס",               emoji: "🐠", color: "#a3b86c", wiki: "Siganus rivulatus" },
 ];
 
 const DECK_KIDS = [
-  { name: "Dolphin",    sub: "",  hebrew: "דּוֹלְפִין",   emoji: "🐬", color: "#7dd3fc" },
-  { name: "Sea Turtle", sub: "",  hebrew: "צָב יָם",     emoji: "🐢", color: "#86efac" },
-  { name: "Octopus",    sub: "",  hebrew: "תְּמָנוּן",   emoji: "🐙", color: "#f0abfc" },
-  { name: "Crab",       sub: "",  hebrew: "סַרְטָן",     emoji: "🦀", color: "#fca5a5" },
-  { name: "Starfish",   sub: "",  hebrew: "כּוֹכַב יָם", emoji: "⭐", color: "#fde68a" },
-  { name: "Shark",      sub: "",  hebrew: "כָּרִישׁ",    emoji: "🦈", color: "#94a3b8" },
-  { name: "Tuna",       sub: "",  hebrew: "טוּנָה",      emoji: "🐟", color: "#93c5fd" },
-  { name: "Sardine",    sub: "",  hebrew: "סַרְדִּין",   emoji: "🐟", color: "#a5f3fc" },
+  { name: "Dolphin",    sub: "",  hebrew: "דּוֹלְפִין",   emoji: "🐬", color: "#7dd3fc", wiki: "Common bottlenose dolphin" },
+  { name: "Sea Turtle", sub: "",  hebrew: "צָב יָם",     emoji: "🐢", color: "#86efac", wiki: "Green sea turtle" },
+  { name: "Octopus",    sub: "",  hebrew: "תְּמָנוּן",   emoji: "🐙", color: "#f0abfc", wiki: "Common octopus" },
+  { name: "Crab",       sub: "",  hebrew: "סַרְטָן",     emoji: "🦀", color: "#fca5a5", wiki: "Crab" },
+  { name: "Starfish",   sub: "",  hebrew: "כּוֹכַב יָם", emoji: "⭐", color: "#fde68a", wiki: "Starfish" },
+  { name: "Shark",      sub: "",  hebrew: "כָּרִישׁ",    emoji: "🦈", color: "#94a3b8", wiki: "Great white shark" },
+  { name: "Tuna",       sub: "",  hebrew: "טוּנָה",      emoji: "🐟", color: "#93c5fd", wiki: "Atlantic bluefin tuna" },
+  { name: "Sardine",    sub: "",  hebrew: "סַרְדִּין",   emoji: "🐟", color: "#a5f3fc", wiki: "Sardine" },
 ];
 
 const DECK_FREEDIVE = [
   // Reef & rocky-bottom fish
-  { name: "Lionfish",         sub: "Devil Firefish · venomous invader", hebrew: "זהרון",           emoji: "🐠", color: "#e07a5f" },
-  { name: "Dusky Grouper",    sub: "The legendary black Lokus",         hebrew: "לוקוס שחור",      emoji: "🐠", color: "#6b5b45" },
-  { name: "Moray Eel",        sub: "Peeks out of reef holes",           hebrew: "מורנה",            emoji: "🐍", color: "#8a9a5b" },
-  { name: "Barracuda",        sub: "Silver torpedo with fangs",         hebrew: "ברקודה",           emoji: "🐟", color: "#b0bec5" },
-  { name: "Scorpionfish",     sub: "Camouflage master · venomous",      hebrew: "עקרבנון",          emoji: "🦂", color: "#a85e4a" },
-  { name: "Parrotfish",       sub: "Crunches rock with its beak",       hebrew: "דג תוכי",          emoji: "🦜", color: "#4db6ac" },
-  { name: "Rainbow Wrasse",   sub: "Tiny neon reef darter",             hebrew: "שפתן הקשת",       emoji: "🌈", color: "#ba68c8" },
-  { name: "Damselfish",       sub: "Dark clouds over every reef",       hebrew: "עלמית",            emoji: "🐠", color: "#455a64" },
-  { name: "Blenny",           sub: "Big-eyed tide-pool clown",          hebrew: "קרנון",            emoji: "🐟", color: "#90a4ae" },
-  { name: "Painted Comber",   sub: "Striped mini grouper",              hebrew: "דקרנון",           emoji: "🐠", color: "#7986cb" },
-  { name: "Grey Triggerfish", sub: "Locks itself into crevices",        hebrew: "נצרן",             emoji: "🐟", color: "#9e9e9e" },
-  { name: "Salema",           sub: "Golden-striped shallow schools",    hebrew: "סלפה",             emoji: "🐟", color: "#e6c26e" },
-  { name: "Bogue",            sub: "Endless silver midwater schools",   hebrew: "בוגה",             emoji: "🐟", color: "#c5cae9" },
-  { name: "Cornetfish",       sub: "Meter-long invasive drinking straw", hebrew: "חצוצרן",          emoji: "🎺", color: "#8d9e78" },
-  { name: "Garfish",          sub: "Needle-nosed surface flash",        hebrew: "זרגן",             emoji: "🪡", color: "#80cbc4" },
-  { name: "Pufferfish",       sub: "Toxic invasive balloon",            hebrew: "נפוחית",           emoji: "🐡", color: "#bcaaa4" },
-  { name: "Flying Fish",      sub: "Glides over the waves",             hebrew: "דג מעופף",         emoji: "🐟", color: "#81d4fa" },
-  { name: "Sole",             sub: '"Moses fish" hiding in the sand',   hebrew: "דג משה רבנו",     emoji: "🐟", color: "#d7ccc8" },
-  { name: "Seahorse",         sub: "Rare seagrass treasure",            hebrew: "סוסון ים",         emoji: "🐴", color: "#ffcc80" },
-  { name: "Loggerhead Turtle", sub: "Nests on Israeli beaches",         hebrew: "צב ים חום",       emoji: "🐢", color: "#a9905d" },
+  { name: "Lionfish",         sub: "Devil Firefish · venomous invader", hebrew: "זהרון",           emoji: "🐠", color: "#e07a5f" , wiki: "Pterois miles" },
+  { name: "Dusky Grouper",    sub: "The legendary black Lokus",         hebrew: "לוקוס שחור",      emoji: "🐠", color: "#6b5b45" , wiki: "Dusky grouper" },
+  { name: "Moray Eel",        sub: "Peeks out of reef holes",           hebrew: "מורנה",            emoji: "🐍", color: "#8a9a5b" , wiki: "Mediterranean moray" },
+  { name: "Barracuda",        sub: "Silver torpedo with fangs",         hebrew: "ברקודה",           emoji: "🐟", color: "#b0bec5" , wiki: "Sphyraena sphyraena" },
+  { name: "Scorpionfish",     sub: "Camouflage master · venomous",      hebrew: "עקרבנון",          emoji: "🦂", color: "#a85e4a" , wiki: "Scorpaena scrofa" },
+  { name: "Parrotfish",       sub: "Crunches rock with its beak",       hebrew: "דג תוכי",          emoji: "🦜", color: "#4db6ac" , wiki: "Sparisoma cretense" },
+  { name: "Rainbow Wrasse",   sub: "Tiny neon reef darter",             hebrew: "שפתן הקשת",       emoji: "🌈", color: "#ba68c8" , wiki: "Coris julis" },
+  { name: "Damselfish",       sub: "Dark clouds over every reef",       hebrew: "עלמית",            emoji: "🐠", color: "#455a64" , wiki: "Chromis chromis" },
+  { name: "Blenny",           sub: "Big-eyed tide-pool clown",          hebrew: "קרנון",            emoji: "🐟", color: "#90a4ae" , wiki: "Combtooth blenny" },
+  { name: "Painted Comber",   sub: "Striped mini grouper",              hebrew: "דקרנון",           emoji: "🐠", color: "#7986cb" , wiki: "Painted comber" },
+  { name: "Grey Triggerfish", sub: "Locks itself into crevices",        hebrew: "נצרן",             emoji: "🐟", color: "#9e9e9e" , wiki: "Grey triggerfish" },
+  { name: "Salema",           sub: "Golden-striped shallow schools",    hebrew: "סלפה",             emoji: "🐟", color: "#e6c26e" , wiki: "Salema porgy" },
+  { name: "Bogue",            sub: "Endless silver midwater schools",   hebrew: "בוגה",             emoji: "🐟", color: "#c5cae9" , wiki: "Boops boops" },
+  { name: "Cornetfish",       sub: "Meter-long invasive drinking straw", hebrew: "חצוצרן",          emoji: "🎺", color: "#8d9e78" , wiki: "Bluespotted cornetfish" },
+  { name: "Garfish",          sub: "Needle-nosed surface flash",        hebrew: "זרגן",             emoji: "🪡", color: "#80cbc4" , wiki: "Garfish" },
+  { name: "Pufferfish",       sub: "Toxic invasive balloon",            hebrew: "נפוחית",           emoji: "🐡", color: "#bcaaa4" , wiki: "Lagocephalus sceleratus" },
+  { name: "Flying Fish",      sub: "Glides over the waves",             hebrew: "דג מעופף",         emoji: "🐟", color: "#81d4fa" , wiki: "Flying fish" },
+  { name: "Sole",             sub: '"Moses fish" hiding in the sand',   hebrew: "דג משה רבנו",     emoji: "🐟", color: "#d7ccc8" , wiki: "Common sole" },
+  { name: "Seahorse",         sub: "Rare seagrass treasure",            hebrew: "סוסון ים",         emoji: "🐴", color: "#ffcc80" , wiki: "Seahorse" },
+  { name: "Loggerhead Turtle", sub: "Nests on Israeli beaches",         hebrew: "צב ים חום",       emoji: "🐢", color: "#a9905d" , wiki: "Loggerhead sea turtle" },
   // Sharks & rays
-  { name: "Sandbar Shark",    sub: "Winter gathering off Hadera",       hebrew: "כריש סנפירתן",    emoji: "🦈", color: "#78909c" },
-  { name: "Dusky Shark",      sub: "Gentle giant of the power plant",   hebrew: "כריש אפרפר",      emoji: "🦈", color: "#607d8b" },
-  { name: "Angel Shark",      sub: "Flat shark buried in sand",         hebrew: "מלאכית",           emoji: "🦈", color: "#a1887f" },
-  { name: "Common Stingray",  sub: "Sand-colored with a whip tail",     hebrew: "טריגון",           emoji: "🪁", color: "#bdb76b" },
-  { name: "Eagle Ray",        sub: "Spotted wings flying underwater",   hebrew: "עיטרן",            emoji: "🪁", color: "#5c6bc0" },
-  { name: "Guitarfish",       sub: "Half shark, half ray",              hebrew: "גיטרן",            emoji: "🎸", color: "#8d6e63" },
-  { name: "Electric Ray",     sub: "Delivers a real shock",             hebrew: "רעדן",             emoji: "⚡", color: "#fff176" },
+  { name: "Sandbar Shark",    sub: "Winter gathering off Hadera",       hebrew: "כריש סנפירתן",    emoji: "🦈", color: "#78909c" , wiki: "Sandbar shark" },
+  { name: "Dusky Shark",      sub: "Gentle giant of the power plant",   hebrew: "כריש אפרפר",      emoji: "🦈", color: "#607d8b" , wiki: "Dusky shark" },
+  { name: "Angel Shark",      sub: "Flat shark buried in sand",         hebrew: "מלאכית",           emoji: "🦈", color: "#a1887f" , wiki: "Angelshark" },
+  { name: "Common Stingray",  sub: "Sand-colored with a whip tail",     hebrew: "טריגון",           emoji: "🪁", color: "#bdb76b" , wiki: "Common stingray" },
+  { name: "Eagle Ray",        sub: "Spotted wings flying underwater",   hebrew: "עיטרן",            emoji: "🪁", color: "#5c6bc0" , wiki: "Common eagle ray" },
+  { name: "Guitarfish",       sub: "Half shark, half ray",              hebrew: "גיטרן",            emoji: "🎸", color: "#8d6e63" , wiki: "Rhinobatos rhinobatos" },
+  { name: "Electric Ray",     sub: "Delivers a real shock",             hebrew: "רעדן",             emoji: "⚡", color: "#fff176" , wiki: "Common torpedo" },
   // Big pelagics
-  { name: "Swordfish",        sub: "The gladiator of the deep blue",    hebrew: "דג חרב",           emoji: "🗡️", color: "#90caf9" },
-  { name: "Bluefin Tuna",     sub: "1,000-pound Mediterranean rocket",  hebrew: "טונה כחולת סנפיר", emoji: "🐟", color: "#3f51b5" },
-  { name: "Bonito",           sub: "The beloved Palamida",              hebrew: "פלמידה",           emoji: "🐟", color: "#7e99b8" },
-  { name: "Mackerel",         sub: "Tiger-striped speedster",           hebrew: "קוליאס",           emoji: "🐟", color: "#4dd0e1" },
+  { name: "Swordfish",        sub: "The gladiator of the deep blue",    hebrew: "דג חרב",           emoji: "🗡️", color: "#90caf9" , wiki: "Swordfish" },
+  { name: "Bluefin Tuna",     sub: "1,000-pound Mediterranean rocket",  hebrew: "טונה כחולת סנפיר", emoji: "🐟", color: "#3f51b5" , wiki: "Atlantic bluefin tuna" },
+  { name: "Bonito",           sub: "The beloved Palamida",              hebrew: "פלמידה",           emoji: "🐟", color: "#7e99b8" , wiki: "Atlantic bonito" },
+  { name: "Mackerel",         sub: "Tiger-striped speedster",           hebrew: "קוליאס",           emoji: "🐟", color: "#4dd0e1" , wiki: "Atlantic chub mackerel" },
   // Invertebrates & friends
-  { name: "Cuttlefish",       sub: "Color-changing hypnotist",          hebrew: "ספיה",             emoji: "🦑", color: "#ce93d8" },
-  { name: "Squid",            sub: "Jet-propelled night hunter",        hebrew: "דיונון",           emoji: "🦑", color: "#f48fb1" },
-  { name: "Nudibranch",       sub: "Psychedelic sea slug",              hebrew: "חשופית ים",       emoji: "🐌", color: "#ff8a65" },
-  { name: "Sea Urchin",       sub: "Don't step on it!",                 hebrew: "קיפוד ים",         emoji: "🦔", color: "#4a4a5a" },
-  { name: "Nomad Jellyfish",  sub: "The summer swarm stinger",          hebrew: "מדוזה נודדת",     emoji: "🎐", color: "#b3e5fc" },
-  { name: "Sea Anemone",      sub: "Flower that stings",                hebrew: "שושנת ים",        emoji: "🌸", color: "#f06292" },
-  { name: "Hermit Crab",      sub: "Lives in a borrowed shell",         hebrew: "סרטן נזיר",       emoji: "🐚", color: "#ffab91" },
-  { name: "Spiny Lobster",    sub: "Antennae poking from the cave",     hebrew: "סרטן קוצני",      emoji: "🦞", color: "#e57373" },
-  { name: "Monk Seal",        sub: "Rarest celebrity visitor",          hebrew: "כלב ים נזירי",    emoji: "🦭", color: "#b0a695" },
+  { name: "Cuttlefish",       sub: "Color-changing hypnotist",          hebrew: "ספיה",             emoji: "🦑", color: "#ce93d8" , wiki: "Common cuttlefish" },
+  { name: "Squid",            sub: "Jet-propelled night hunter",        hebrew: "דיונון",           emoji: "🦑", color: "#f48fb1" , wiki: "European squid" },
+  { name: "Nudibranch",       sub: "Psychedelic sea slug",              hebrew: "חשופית ים",       emoji: "🐌", color: "#ff8a65" , wiki: "Nudibranch" },
+  { name: "Sea Urchin",       sub: "Don't step on it!",                 hebrew: "קיפוד ים",         emoji: "🦔", color: "#4a4a5a" , wiki: "Sea urchin" },
+  { name: "Nomad Jellyfish",  sub: "The summer swarm stinger",          hebrew: "מדוזה נודדת",     emoji: "🎐", color: "#b3e5fc" , wiki: "Rhopilema nomadica" },
+  { name: "Sea Anemone",      sub: "Flower that stings",                hebrew: "שושנת ים",        emoji: "🌸", color: "#f06292" , wiki: "Sea anemone" },
+  { name: "Hermit Crab",      sub: "Lives in a borrowed shell",         hebrew: "סרטן נזיר",       emoji: "🐚", color: "#ffab91" , wiki: "Hermit crab" },
+  { name: "Spiny Lobster",    sub: "Antennae poking from the cave",     hebrew: "סרטן קוצני",      emoji: "🦞", color: "#e57373" , wiki: "European spiny lobster" },
+  { name: "Monk Seal",        sub: "Rarest celebrity visitor",          hebrew: "כלב ים נזירי",    emoji: "🦭", color: "#b0a695" , wiki: "Mediterranean monk seal" },
 ];
 
 const TRIVIA = [
@@ -495,6 +515,76 @@ const TRIVIA = [
     correct: 0,
   },
 ];
+
+/* =====================================================
+   SPECIES PHOTOS (Wikipedia / Wikimedia Commons)
+   Each deck entry names its Wikipedia article; we batch-query the
+   MediaWiki pageimages API (CORS-enabled) for HQ lead photos and
+   cache the URL map in localStorage. If the network or a single
+   image fails, cards fall back to the emoji icon.
+===================================================== */
+const PHOTOS = {};                 // wiki title (as written in decks) -> image URL
+const PHOTO_CACHE_KEY = "seafun-photos-v1";
+const PHOTO_CACHE_TTL = 7 * 24 * 3600 * 1000;
+
+function allWikiTitles() {
+  const titles = new Set();
+  [DECK_ADULTS, DECK_KIDS, DECK_FREEDIVE].forEach((d) =>
+    d.forEach((e) => e.wiki && titles.add(e.wiki)));
+  return [...titles];
+}
+
+async function loadPhotos() {
+  // serve from cache when fresh
+  try {
+    const cached = JSON.parse(localStorage.getItem(PHOTO_CACHE_KEY) || "null");
+    if (cached && Date.now() - cached.ts < PHOTO_CACHE_TTL) {
+      Object.assign(PHOTOS, cached.map);
+      return;
+    }
+  } catch (e) {}
+
+  const titles = allWikiTitles();
+  const batches = [];
+  for (let i = 0; i < titles.length; i += 50) batches.push(titles.slice(i, i + 50));
+
+  for (const batch of batches) {
+    try {
+      const url = "https://en.wikipedia.org/w/api.php" +
+        "?action=query&format=json&formatversion=2&origin=*&redirects=1" +
+        "&prop=pageimages&piprop=thumbnail&pithumbsize=900" +
+        "&titles=" + encodeURIComponent(batch.join("|"));
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const data = await res.json();
+      const q = data.query || {};
+      // map final page titles back to the titles we asked for
+      const back = {};                          // final title -> requested title
+      batch.forEach((t) => (back[t] = t));
+      (q.normalized || []).forEach((n) => { back[n.to] = back[n.from] || n.from; });
+      (q.redirects || []).forEach((r) => { back[r.to] = back[r.from] || r.from; });
+      (q.pages || []).forEach((p) => {
+        const requested = back[p.title];
+        if (requested && p.thumbnail && p.thumbnail.source) {
+          PHOTOS[requested] = p.thumbnail.source;
+        }
+      });
+    } catch (e) { /* offline — emoji fallback stays */ }
+  }
+
+  try {
+    localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify({ ts: Date.now(), map: PHOTOS }));
+  } catch (e) {}
+}
+
+function preloadDeckPhotos(deck) {
+  deck.forEach((e) => {
+    const src = e.wiki && PHOTOS[e.wiki];
+    if (src) { const img = new Image(); img.src = src; }
+  });
+}
+
+const photosReady = loadPhotos();
 
 /* =====================================================
    STATE
@@ -607,6 +697,8 @@ function startHeadsUp(which) {
   $("ready-emoji").textContent = HEADSUP_MODES[which].emoji;
   $("ready-title").textContent = HEADSUP_MODES[which].label;
   showScreen("ready-screen");
+  // warm the browser cache while players read the instructions
+  photosReady.then(() => preloadDeckPhotos(HEADSUP_MODES[which].deck()));
 }
 
 function beginCountdown() {
@@ -666,9 +758,21 @@ function renderHeadsUpCard() {
   const card = $("hu-card");
   card.classList.remove("card-exit-right", "card-exit-left");
 
-  $("hu-icon").innerHTML = `<span class="emoji" style="font-size:clamp(2rem,6vw,3.5rem)">${item.emoji}</span>`;
-  $("hu-icon").style.boxShadow =
-    `inset 0 0 0 3px rgba(255,255,255,.14), 0 10px 26px rgba(0,0,0,.38), 0 0 0 6px ${item.color}55`;
+  const icon = $("hu-icon");
+  const photo = item.wiki && PHOTOS[item.wiki];
+  if (photo) {
+    icon.className = "marine-photo";
+    icon.style.boxShadow =
+      `inset 0 0 0 3px rgba(255,255,255,.16), 0 10px 26px rgba(0,0,0,.45), 0 0 0 6px ${item.color}66`;
+    const img = document.createElement("img");
+    img.src = photo;
+    img.alt = item.name;
+    // a broken image URL degrades to the emoji icon for this species
+    img.onerror = () => { delete PHOTOS[item.wiki]; showEmojiIcon(icon, item); };
+    icon.replaceChildren(img);
+  } else {
+    showEmojiIcon(icon, item);
+  }
   $("hu-name").textContent = item.name;
 
   const sub = $("hu-sub");
@@ -680,6 +784,13 @@ function renderHeadsUpCard() {
   card.classList.remove("pop-in");
   void card.offsetWidth;
   card.classList.add("pop-in");
+}
+
+function showEmojiIcon(icon, item) {
+  icon.className = "marine-icon w-20 h-20 md:w-28 md:h-28";
+  icon.style.boxShadow =
+    `inset 0 0 0 3px rgba(255,255,255,.14), 0 10px 26px rgba(0,0,0,.38), 0 0 0 6px ${item.color}55`;
+  icon.innerHTML = `<span class="emoji" style="font-size:clamp(2rem,6vw,3.5rem)">${item.emoji}</span>`;
 }
 
 function flash(kind) {

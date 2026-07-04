@@ -9,6 +9,15 @@ Open `index.html` in any modern browser (no build step, no server needed).
 Tailwind CSS is loaded from its CDN; core gameplay layout also works offline
 thanks to built-in fallback styles.
 
+## Species photos
+
+Heads Up cards show real photos of each species, loaded at runtime from
+Wikipedia / Wikimedia Commons via the CORS-enabled MediaWiki `pageimages`
+API (each deck entry carries its Wikipedia article title in the `wiki`
+field). The URL map is cached in `localStorage` for a week and images are
+preloaded while the "get ready" screen is up. If the device is offline or
+a photo is missing, the card falls back to its styled emoji icon.
+
 ## Game modes
 
 | Mode | Style | Deck |

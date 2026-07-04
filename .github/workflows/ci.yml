@@ -2,7 +2,7 @@ name: CI & Deploy
 
 on:
   push:
-    branches: ["claude/med-fish-party-game-a28lxm"]
+    branches: [master]
   pull_request:
   workflow_dispatch:
 
@@ -49,8 +49,8 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: test
-    # Only publish from the default branch, never from PRs.
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/claude/med-fish-party-game-a28lxm'
+    # Only publish from master, never from PRs.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

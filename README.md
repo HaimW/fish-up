@@ -51,9 +51,9 @@ npm test
 
 ## Continuous integration & deployment
 
-`.github/workflows/ci.yml` runs the Playwright suite on every push and pull
-request. On the default branch, once tests pass, it publishes `index.html`
-to **GitHub Pages** using the official Pages actions.
+`.github/workflows/ci.yml` runs the Playwright suite on every pull request
+and on pushes to `master`. Once tests pass on `master`, it publishes
+`index.html` to **GitHub Pages** using the official Pages actions.
 
 To enable it (one time): repo **Settings → Pages → Build and deployment →
 Source → GitHub Actions**. After that, every green push auto-deploys to

@@ -15,6 +15,7 @@ thanks to built-in fallback styles.
 |------|-------|------|
 | Heads Up · Pros | Landscape, phone on forehead | Israeli market fish (Denis, Lokus, Buri, Barbunia…) |
 | Heads Up · Kids | Landscape, phone on forehead | Easy marine life (Dolphin, Sea Turtle, Octopus…) with Hebrew |
+| Heads Up · Free Dive | Landscape, phone on forehead | 40 creatures free divers meet off the Israeli coast — sharks, rays, morays, lionfish, cuttlefish, monk seal… |
 | Marine Trivia | Portrait, multiple choice | Local fish knowledge questions |
 
 ## Controls
